@@ -1,17 +1,109 @@
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from sqlalchemy import ForeignKey, UniqueConstraint
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy import ForeignKey, String, Integer, DateTime, UniqueConstraint
+
+from datetime import datetime
 
 class Base(DeclarativeBase):
     pass
 
 
-db = SQLALCHEMY(model_class=Base)
+db = SQLAlchemy(model_class=Base)
+
+from zoneinfo import ZoneInfo
+def india_time():
+    return datetime.now(ZoneInfo("Asia/Kolkata"))
+
+
 
 class User(db.Model):
 
     __tablename__ = 'user'
 
     id:Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    email:Mapped[str] = mapped_column(unique=True, nullable=False)
-    password:Mapped[
+    email:Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
+    password_hash:Mapped[str] = mapped_column(String(255), nullable=False)
+    role:Mapped[str] = mapped_column(nullable=False)
+    is_active:Mapped[bool] = mapped_column(default=True)
+    is_blacklisted:Mapped[bool] = mapped_column(default=False)
+
+    created_at:Mapped[datetime] = mapped_column(DateTime, default=india_time)
+
+    student = relationship('Student', back_populates='user', cascade='all, delete-orphan', uselist=False)
+    company = relationship('Company', back_populates='user', cascade='all, delete-orphan', uselist=False)
+
+
+
+class Student(db.Model):
+
+    __tablename__ = 'student'
+
+    id:Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    user_id:Mapped[int] = mapped_column(ForeignKey('user.id'), unique=True, nullable=False)
+    roll:Mapped[str] = mapped_column(unique=True, nullable=False)
+    name:Mapped[str] =  mapped_column(String(200), nullable=False)
+    branch:Mapped[str] =  mapped_column(nullable=False)
+    year:Mapped[str] =  mapped_column(nullable=False)
+    contact:Mapped[str] =  mapped_column(unique=True, nullable=False)
+    resume_link:Mapped[str] = mapped_column(nullable=False)
+    
+    user = relationship('User', back_populates='student')
+    applications = relationship('Application', back_populates='student', cascade='all, delete-orphan')
+
+
+class Company(db.Model):
+
+    __tablename__ = 'company'
+
+    id:Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    user_id:Mapped[int] = mapped_column(ForeignKey('user.id'), unique=True, nullable=False)
+    company_name:Mapped[str] = mapped_column(nullable=False, unique=True)
+    description:Mapped[str] = mapped_column(nullable=False)
+    location:Mapped[str] = mapped_column(nullable=False)
+    website:Mapped[str] = mapped_column(nullable=False)
+    hr_name:Mapped[str] = mapped_column(nullable=False)
+    hr_contact:Mapped[str] = mapped_column(nullable=False)
+    approval_status:Mapped[str] = mapped_column(default='pending')
+    created_at:Mapped[datetime] = mapped_column(DateTime, default=india_time)
+
+    user = relationship('User', back_populates='company')
+    job_positions = relationship('JobPosition', back_populates='company', cascade='all, delete-orphan')
+
+
+class JobPosition(db.Model):
+
+    __tablename__ = 'job_position'
+
+    id:Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    company_id:Mapped[int] = mapped_column(ForeignKey('company.id'), nullable=False)
+    title:Mapped[str] = mapped_column(nullable=False)
+    description:Mapped[str] = mapped_column(nullable=False)
+    eligibility:Mapped[str] = mapped_column(nullable=False)
+    deadline:Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+    approval_status:Mapped[str] = mapped_column(default='pending')
+    status:Mapped[str] = mapped_column(default='active')
+    created_at:Mapped[datetime] = mapped_column(DateTime, default=india_time)
+
+    company = relationship('Company', back_populates='job_positions')
+    applications = relationship('Application', back_populates='job_position', cascade='all, delete-orphan')
+
+
+class Application(db.Model):
+
+    __tablename__ = 'application'
+
+    __table_args__ = ( UniqueConstraint( 'student_id', 'job_position_id', name='unique_application'), )
+
+    id:Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    student_id:Mapped[int] = mapped_column(ForeignKey('student.id'), nullable=False)
+    job_position_id:Mapped[int] = mapped_column(ForeignKey('job_position.id'), nullable=False)
+    created_at:Mapped[datetime] = mapped_column(DateTime, default=india_time)
+    status:Mapped[str] = mapped_column(default='applied')
+
+    job_position = relationship('JobPosition', back_populates='applications')
+    student = relationship('Student', back_populates='applications')
+
+
+
+
