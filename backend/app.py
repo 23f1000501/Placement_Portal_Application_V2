@@ -1,14 +1,42 @@
-from flask import Flask, render_template
+from flask import Flask
+from flask_restful import  Api
+from flask_jwt_extended import create_access_token, create_refresh_token, jwt_required, get_jwt_identity, get_jwt
+from flask_jwt_extended import JWTManager
+
+from flask_cors import CORS
+
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from models.model import *
 
+from routes.login import Login
+from routes.student.register import StudentRegister
+from routes.company.register import CompanyRegister
+from routes.dashboard import Dashboard
+
 app = Flask(__name__)
 
+CORS(app)
+
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///placement.db'
+app.config['JWT_SECRET_KEY'] = 'I have built this project myself after painful debugging'
+app.config["JWT_COOKIE_CSRF_PROTECT"] = False
+app.config["JWT_TOKEN_LOCATION"] = ["headers"]
 app.secret_key = 'nitil poddar'
 
 db.init_app(app)
+
+jwt = JWTManager(app)
+
+@jwt.invalid_token_loader
+def invalid_token_callback(error):
+    print("INVALID TOKEN:", error)
+    return {"msg": "Invalid token", "error": error}, 422
+
+@jwt.unauthorized_loader
+def missing_token_callback(error):
+    print("MISSING TOKEN:", error)
+    return {"msg": "Missing token", "error": error}, 401
 
 with app.app_context():
 
@@ -20,10 +48,14 @@ with app.app_context():
         user = User(email='admin@gmail.com', password_hash=generate_password_hash('1234'), role='admin')
         db.session.add(user)
         db.session.commit()
-        print('This is the first run of the app and admin has been created programatically')
+        print('🟥🟧🟨🟩🟦🟪🟪 This is the first run of the app and admin has been created programatically 🟥🟧🟨🟩🟦🟪🟪')
 
 
-@app.route('/')
-def index():
 
-    return render_template('index.html')
+api = Api(app)
+
+
+api.add_resource(Login, '/login')
+api.add_resource(StudentRegister, '/student/register')
+api.add_resource(CompanyRegister, '/company/register')
+api.add_resource(Dashboard, '/dashboard')
