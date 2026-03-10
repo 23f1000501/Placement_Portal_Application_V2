@@ -26,9 +26,9 @@ class Dashboard(Resource):
             response = {
                     'numUsers': num_users,
                     'numStudents': num_students,
-                    'numcompanies': num_companies,
+                    'numCompanies': num_companies,
                     'numJobPositions': num_job_positions,
-                    'numApplicants': num_applicants
+                    'numApplications': num_applicants
                     }
 
             return response, 200

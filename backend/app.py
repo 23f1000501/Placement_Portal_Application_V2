@@ -10,9 +10,15 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from models.model import *
 
 from routes.login import Login
-from routes.student.register import StudentRegister
-from routes.company.register import CompanyRegister
+from routes.register import StudentRegister
+from routes.register import CompanyRegister
 from routes.dashboard import Dashboard
+
+from routes.admin import *
+from routes.company import *
+from routes.student import *
+
+from datetime import timedelta
 
 app = Flask(__name__)
 
@@ -22,7 +28,8 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///placement.db'
 app.config['JWT_SECRET_KEY'] = 'I have built this project myself after painful debugging'
 app.config["JWT_COOKIE_CSRF_PROTECT"] = False
 app.config["JWT_TOKEN_LOCATION"] = ["headers"]
-app.secret_key = 'nitil poddar'
+app.secret_key = 'nitil poddari'
+app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(days=1)
 
 db.init_app(app)
 
@@ -37,6 +44,13 @@ def invalid_token_callback(error):
 def missing_token_callback(error):
     print("MISSING TOKEN:", error)
     return {"msg": "Missing token", "error": error}, 401
+
+
+@jwt.expired_token_loader
+def my_expired_token_callback(jwt_header, jwt_payload):
+    return jsonify({
+        'msg': 'The token has expired.'
+    }), 401
 
 with app.app_context():
 
@@ -59,3 +73,11 @@ api.add_resource(Login, '/login')
 api.add_resource(StudentRegister, '/student/register')
 api.add_resource(CompanyRegister, '/company/register')
 api.add_resource(Dashboard, '/dashboard')
+
+
+#Admin endpoints
+api.add_resource(PendingCompanies, '/admin/pending-companies')
+api.add_resource(ApprovedCompanies, '/admin/approved-companies')
+api.add_resource(AllCompanies, '/admin/all-companies')
+api.add_resource(ApproveCompany, '/admin/approve-company')
+api.add_resource(RejectCompany, '/admin/reject-company')

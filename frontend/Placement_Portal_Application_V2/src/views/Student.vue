@@ -34,7 +34,9 @@
 		console.log(response.ok)
 
 		if ( response.ok ) {
-			console.log(data.name)
+
+			console.log('This below is the data\n')
+			console.log(data)
 			name.value = data.name
 			console.log(`name: ${name}`)
 			email.value = data.email
@@ -42,6 +44,8 @@
 			resumeLink.value = data.resumeLink
 			jobPositions.value = data.jobPositions
 			yourApplications.value = data.yourApplications
+
+			
 
 			}
 		else {

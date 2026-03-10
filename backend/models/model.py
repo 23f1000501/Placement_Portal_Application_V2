@@ -32,6 +32,17 @@ class User(db.Model):
     student = relationship('Student', back_populates='user', cascade='all, delete-orphan', uselist=False)
     company = relationship('Company', back_populates='user', cascade='all, delete-orphan', uselist=False)
 
+    def te_dict(self):
+        return {
+                "id": self.id,
+                "email": self.email,
+                "passwordHash": self.password_hash,
+                "role": self.role,
+                "isActive": self.is_active,
+                "isBlacklisted": self.is_blacklisted,
+                }
+
+
 
 
 class Student(db.Model):
@@ -49,6 +60,18 @@ class Student(db.Model):
     
     user = relationship('User', back_populates='student')
     applications = relationship('Application', back_populates='student', cascade='all, delete-orphan')
+    
+    def to_dict(self):
+        return {
+                'id': self.id,
+                'userId': self.user_id,
+                'roll': self.roll,
+                'name': self.name,
+                'branch': self.branch,
+                'year': self.year,
+                'contact': self.contact,
+                'resumeLink': self.resume_link
+                }
 
 
 class Company(db.Model):
@@ -68,7 +91,20 @@ class Company(db.Model):
 
     user = relationship('User', back_populates='company')
     job_positions = relationship('JobPosition', back_populates='company', cascade='all, delete-orphan')
-
+    
+    def to_dict(self):
+        return {
+                'id': self.id,
+                'userId': self.user_id,
+                'companyName': self.company_name,
+                'description': self.description,
+                'location': self.location,
+                'website': self.website,
+                'hrName': self.hr_name,
+                'hrContact': self.hr_contact,
+                'approvalStatus': self.approval_status,
+                'createdAt': self.created_at.isoformat(),
+                }
 
 class JobPosition(db.Model):
 

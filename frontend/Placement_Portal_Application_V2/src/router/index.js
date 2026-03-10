@@ -27,7 +27,35 @@ const routes = [
 
 	{
 		path: '/admin',
-		component: Admin
+		component: Admin,
+		children : [
+			{
+				path: '',
+				component: ()=> import ('../views/admin/Dashboard.vue')
+			},
+
+			{
+				path: 'students',
+				component: ()=> import ('../views/admin/Students.vue')
+			},
+
+			{
+                                path: 'companies',
+                                component: ()=> import ('../views/admin/Companies.vue')
+                        },
+
+			{
+                                path: 'active-jobs',
+                                component: ()=> import ('../views/admin/ActiveJobs.vue')
+                        },
+
+			{
+                                path: 'active-applications',
+                                component: ()=> import ('../views/admin/ActiveApplications.vue')
+                        },
+
+			
+		]
 	},
 
         {
