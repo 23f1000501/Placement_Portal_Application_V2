@@ -2,7 +2,7 @@
 	
 
 
-	import { ref, onMounted } from 'vue'
+	import { ref, onMounted , watch } from 'vue'
 	import { useRouter } from 'vue-router'
 
 	const router = useRouter()
@@ -12,10 +12,15 @@
 	const showPending = ref(true)
 	const showApproved = ref(false)
 	const showAll = ref(false)
+	const showSearch = ref(false)
 
 	const Companies = ref([])
 	
 	const error = ref('')
+
+	const searchName = ref('')
+	const searchDescription = ref('')
+	const searchLocation = ref('')
 
 	async function companies(val='pending-companies') {
 		
@@ -46,13 +51,14 @@
 			error.value = data.msg
 		}
 
-		}
+	}
 	
 
 	const switchToPending = ()=> {
 		showPending.value = true
 		showApproved.value = false
 		showAll.value = false
+		showSearch.value = false
 
 		companies('pending-companies')
 	}
@@ -61,6 +67,7 @@
                 showPending.value = false
                 showApproved.value = true
                 showAll.value = false
+		showSearch.value = false
 
                 companies('approved-companies')
         }
@@ -69,6 +76,7 @@
                 showPending.value = false
                 showApproved.value = false
                 showAll.value = true
+		showSearch.value = false
 
                 companies('all-companies')
         }
@@ -129,7 +137,37 @@
 
         }
 
+	
 
+
+	const searchCompany = async ()=> {
+                const response = await fetch('http://127.0.0.1:5000/admin/search-company', {
+                        method: 'POST',
+                        headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token.value}`
+                        },
+                        body: JSON.stringify({
+                                'company_name': searchName.value,
+                                'description': searchDescription.value,
+				'location': searchLocation.value
+                        })
+                })
+
+                const data = await response.json()
+
+                if (response.ok) {
+                        Companies.value = data.Companies
+			showPending.value = false
+			showApproved.value= false
+			showAll.value = false
+			showSearch.value = true
+			console.log(data)
+                } else {
+                        alert(`error: ${data.msg}`)
+                }
+
+        }
 
 	
 	onMounted(companies)
@@ -139,6 +177,19 @@
 
 
 <template>
+
+
+	<div>
+
+		<form @submit.prevent = "searchCompany">
+			<input v-model='searchName'  type='text' placeholder='Company Name'>
+			<input type='text' v-model='searchDescription'  placeholder='Description'>
+			<input type='text' v-model='searchLocation'  placeholder='Location'>
+			<input type='submit' placeholder='Submit'>
+		</form>
+	
+
+	</div>
 
 	<div>
 		
@@ -157,10 +208,17 @@
                         <button @click='switchToPending'>Show Pending companies</button>
                 </div>
 
+		<div v-if="showSearch">
+                        <button @click='switchToApproved'>Show Approved Companies</button>
+                        <button @click='switchToPending'>Show Pending companies</button>
+			<button @click='switchToAll'>Show All companies</button>
+                </div>
+
 
 		<h2 v-if="showPending">Companies Pending for approval</h2>
 		<h2 v-if="showApproved">Approved Companies</h2>
 		<h2 v-if="showAll">All Companies</h2>
+		<h2 v-if="showSearch">Search Results</h2>
 
 
 
@@ -177,7 +235,7 @@
 				<th>Action</th>
 			</tr>
 
-			<tr v-for='company in Companies'>
+			<tr v-for='company in Companies' :key='company.id'>
 				<td>{{company.companyName}}</td>
 				<td>{{company.description}}</td>
 				<td>{{company.location}}</td>
@@ -192,14 +250,19 @@
 					<button @click='rejectCompany(company.id, "pending")'>Reject</button>
 				</td>
 
+				<td v-if='showSearch'>
+                                        <button v-if="company.approvalStatus != 'approved'"  @click='approveCompany(company.id, "approved")'>Approve</button>
+                                        <button v-if="company.approvalStatus != 'rejected'"  @click='rejectCompany(company.id, "all")'>Reject</button>
+                                </td>
+
 				<td v-if='showApproved'>
                                         
                                         <button @click='rejectCompany(company.id, "approved")'>Reject</button>
                                 </td>
 
 				<td v-if='showAll'>
-                                        <button v-if="company.approvalStatus != 'approved'"  @click='approveCompany(company.id, "all")'>Approve</button>
-                                        
+                                        <button v-if="company.approvalStatus != 'approved'"  @click='approveCompany(company.id, "approved")'>Approve</button>
+                                        <button v-if="company.approvalStatus != 'rejected'"  @click='rejectCompany(company.id, "all")'>Reject</button>
                                 </td>
 
 

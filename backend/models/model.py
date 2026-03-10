@@ -57,6 +57,7 @@ class Student(db.Model):
     year:Mapped[str] =  mapped_column(nullable=False)
     contact:Mapped[str] =  mapped_column(unique=True, nullable=False)
     resume_link:Mapped[str] = mapped_column(nullable=False)
+
     
     user = relationship('User', back_populates='student')
     applications = relationship('Application', back_populates='student', cascade='all, delete-orphan')
@@ -70,7 +71,8 @@ class Student(db.Model):
                 'branch': self.branch,
                 'year': self.year,
                 'contact': self.contact,
-                'resumeLink': self.resume_link
+                'resumeLink': self.resume_link,
+                'isBlacklisted': self.user.is_blacklisted
                 }
 
 
@@ -125,6 +127,21 @@ class JobPosition(db.Model):
     applications = relationship('Application', back_populates='job_position', cascade='all, delete-orphan')
 
 
+    def to_dict(self):
+        return {
+                'id': self.id,
+                'companyId': self.company_id,
+                'title': self.title,
+                'description': self.description,
+                'eligibility': self.eligibility,
+                'deadline': self.deadline,
+                'approvalStatus': self.approval_status,
+                'status': self.status,
+                'createdAt': self.created_at.isoformat(),
+                'companyName': self.company.company_name
+                }
+
+
 class Application(db.Model):
 
     __tablename__ = 'application'
@@ -139,7 +156,24 @@ class Application(db.Model):
 
     job_position = relationship('JobPosition', back_populates='applications')
     student = relationship('Student', back_populates='applications')
-
+    
+    def to_dict(self):
+        return {
+                'id': self.id,
+                'studentId': self.student_id,
+                'jobPositionId': self.job_position_id,
+                'companyName': self.job_position.company.company_name,
+                'jobTitle': self.job_position.title,
+                'jobDescription': self.job_position.description,
+                'eligibility': self.job_position.eligibility,
+                'studentName': self.student.name,
+                'studentRoll': self.student.roll,
+                'studentBranch': self.student.branch,
+                'studentYear': self.student.year,
+                'resumeLink': self.student.resume_link,
+                'createdAt': self.created_at.isoformat(),
+                'status': self.status
+                }
 
 
 

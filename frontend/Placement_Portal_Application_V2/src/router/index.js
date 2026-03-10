@@ -45,13 +45,13 @@ const routes = [
                         },
 
 			{
-                                path: 'active-jobs',
-                                component: ()=> import ('../views/admin/ActiveJobs.vue')
+                                path: 'jobs',
+                                component: ()=> import ('../views/admin/JobPostings.vue')
                         },
 
 			{
-                                path: 'active-applications',
-                                component: ()=> import ('../views/admin/ActiveApplications.vue')
+                                path: 'applications',
+                                component: ()=> import ('../views/admin/Applications.vue')
                         },
 
 			

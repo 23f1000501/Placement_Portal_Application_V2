@@ -7,8 +7,8 @@
 	const dashboard = ()=> { router.push('/admin') }
 	const students = ()=> { router.push('/admin/students') }
 	const companies = ()=> { router.push('/admin/companies') }
-	const activeJobs = ()=> { router.push('/admin/active-jobs') }
-	const activeApplications = ()=> { router.push('/admin/active-applications') }
+	const activeJobs = ()=> { router.push('/admin/jobs') }
+	const activeApplications = ()=> { router.push('/admin/applications') }
 	
 	const logout = ()=> {
 		

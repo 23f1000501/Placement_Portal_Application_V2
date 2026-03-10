@@ -15,35 +15,39 @@
 	async function login() 
 	{
 		
-		const response = await fetch("http://127.0.0.1:5000/login", {
+		try {
+			const response = await fetch("http://127.0.0.1:5000/login", {
 
-					method: "POST",
-					headers: {
+						method: "POST",
+						headers: {
 
-						"Content-Type": "application/json",
-					},
+							"Content-Type": "application/json",
+						},
 
-					body: JSON.stringify({
-					"email": email.value.trim(),
-					"password": password.value,
+						body: JSON.stringify({
+						"email": email.value.trim(),
+						"password": password.value,
+						})
 					})
-				})
+			
+			
 
-		const data = await response.json()
+			const data = await response.json()
 
-		if ( response.ok)
-		{
+			if ( response.code == 400 ) {
+				alert(data.msg)
+				return
+			}
 			localStorage.setItem("token", data.token)
 
 			const role = jwtDecode(data.token).role
 			
 			router.push(`/${role}`)
 			console.log(`token: ${data.token}`)
-		}
 
-		else
-		{
-			error.value = data.message
+
+		} catch(err) {
+			alert(err)
 		}
 	}
 

@@ -22,7 +22,11 @@ from datetime import timedelta
 
 app = Flask(__name__)
 
-CORS(app)
+CORS(
+    app,
+    resources={r"/*": {"origins": "*"}},
+    allow_headers=["Content-Type", "Authorization"],
+)
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///placement.db'
 app.config['JWT_SECRET_KEY'] = 'I have built this project myself after painful debugging'
@@ -81,3 +85,13 @@ api.add_resource(ApprovedCompanies, '/admin/approved-companies')
 api.add_resource(AllCompanies, '/admin/all-companies')
 api.add_resource(ApproveCompany, '/admin/approve-company')
 api.add_resource(RejectCompany, '/admin/reject-company')
+
+api.add_resource(PendingJobs, '/admin/pending-jobs')
+api.add_resource(ApprovedJobs, '/admin/approved-jobs')
+api.add_resource(AllJobs, '/admin/all-jobs')
+api.add_resource(ApproveJob, '/admin/approve-job')
+api.add_resource(RejectJob, '/admin/reject-job')
+api.add_resource(SearchCompany, '/admin/search-company')
+api.add_resource(Students, '/admin/students')
+api.add_resource(UpdateStudent, '/admin/update-student')
+api.add_resource(SearchStudent, '/admin/search-student')
