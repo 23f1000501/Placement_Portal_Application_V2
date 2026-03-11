@@ -8,7 +8,6 @@
 	const students = ()=> { router.push('/admin/students') }
 	const companies = ()=> { router.push('/admin/companies') }
 	const activeJobs = ()=> { router.push('/admin/jobs') }
-	const activeApplications = ()=> { router.push('/admin/applications') }
 	
 	const logout = ()=> {
 		
@@ -30,7 +29,6 @@
 		<button @click='companies'>Companies</button>
 		<button @click='students'>Students</button>
 		<button @click='activeJobs'>Active Jobs</button>
-		<button @click='activeApplications'>Active Applications</button>
 		<button @click='logout'>Logout</button>
 	</div>
 

@@ -11,7 +11,6 @@ class Base(DeclarativeBase):
     pass
 
 cache = Cache()
-mail = Mail()
 db = SQLAlchemy(model_class=Base)
 
 from zoneinfo import ZoneInfo

@@ -45,18 +45,8 @@ app.config['CACHE_DEFAULT_TIMEOUT'] = 300
 
 
 
-app.config['MAIL_SERVER']='sandbox.smtp.mailtrap.io'
-app.config['MAIL_PORT'] = 2525
-app.config['MAIL_USERNAME'] = '9f0fa16474bc81'
-app.config['MAIL_PASSWORD'] = 'a7b19e41f036ba'
-app.config['MAIL_USE_TLS'] = True
-app.config['MAIL_USE_SSL'] = False
-
-
 
 cache.init_app(app) 
-
-
 
 db.init_app(app)
 
