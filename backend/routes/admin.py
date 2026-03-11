@@ -7,6 +7,7 @@ from . import *
 class PendingCompanies(Resource):
     
     @jwt_required()
+    @cache.cached(timeout=300)
     def get(self):
         
         user_id, role = get_jwt_identity(), get_jwt()['role']
@@ -29,6 +30,7 @@ class PendingCompanies(Resource):
 class ApprovedCompanies(Resource):
 
     @jwt_required()
+    @cache.cached(timeout=300)
     def get(self):
 
         user_id, role = get_jwt_identity(), get_jwt()['role']
@@ -54,6 +56,7 @@ class ApprovedCompanies(Resource):
 class AllCompanies(Resource):
 
     @jwt_required()
+    @cache.cached(timeout=300)
     def get(self):
 
         user_id, role = get_jwt_identity(), get_jwt()['role']
@@ -100,6 +103,8 @@ class ApproveCompany(Resource):
 
             db.session.commit()
 
+            cache.clear()
+
             if company_type == 'all':
                 companies = Company.query.all()
                 return {'Companies': [company.to_dict() for company in companies]}, 200
@@ -112,6 +117,7 @@ class ApproveCompany(Resource):
 class RejectCompany(Resource):
 
     @jwt_required()
+    @cache.cached(timeout=300)
     def post(self):
         
 
@@ -133,6 +139,8 @@ class RejectCompany(Resource):
             company.approval_status = 'rejected'
 
             db.session.commit()
+
+            cache.clear()
 
             if company_type == 'all':
                 companies = Company.query.all()
@@ -177,7 +185,7 @@ class SearchCompany(Resource):
             query = query.filter(or_(*filters))
 
         companies = query.all()
-
+        cache.clear()
         print(companies[0].company_name)
 
         return {'Companies': [company.to_dict() for company in companies]}, 200
@@ -190,6 +198,7 @@ class SearchCompany(Resource):
 class PendingJobs(Resource):
     
     @jwt_required()
+    @cache.cached(timeout=300)
     def get(self):
 
         user_id, role = get_jwt_identity(), get_jwt()['role']
@@ -213,6 +222,7 @@ class PendingJobs(Resource):
 
 class ApprovedJobs(Resource):
     @jwt_required()
+    @cache.cached(timeout=300)
     def get(self):
 
         user_id, role = get_jwt_identity(), get_jwt()['role']
@@ -235,6 +245,7 @@ class ApprovedJobs(Resource):
 
 class AllJobs(Resource):
     @jwt_required()
+    @cache.cached(timeout=300)
     def get(self):
 
         user_id, role = get_jwt_identity(), get_jwt()['role']
@@ -279,6 +290,8 @@ class ApproveJob(Resource):
             job.approval_status = 'approved'
 
             db.session.commit()
+            
+            cache.clear()
 
             if job_type == 'all':
                 Jobs = JobPosition.query.all()
@@ -310,6 +323,8 @@ class RejectJob(Resource):
             job.approval_status = 'rejected'
 
             db.session.commit()
+            
+            cache.clear()
 
             if job_type == 'all':
                 Jobs = JobPosition.query.all()
@@ -328,6 +343,7 @@ class RejectJob(Resource):
 
 class Students(Resource):
     @jwt_required()
+    @cache.cached(timeout=300)
     def get(self):
 
         user_id, role = get_jwt_identity(), get_jwt()['role']
@@ -378,6 +394,8 @@ class UpdateStudent(Resource):
 
 
             db.session.commit()
+
+            cache.clear()
 
             Students = Student.query.all()
             return {'Students': [student.to_dict() for student in Students]}, 200

@@ -2,12 +2,15 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy import ForeignKey, String, Integer, DateTime, UniqueConstraint
 
+
+from flask_caching import Cache
+
 from datetime import datetime
 
 class Base(DeclarativeBase):
     pass
 
-
+cache = Cache()
 db = SQLAlchemy(model_class=Base)
 
 from zoneinfo import ZoneInfo

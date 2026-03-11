@@ -5,9 +5,11 @@ from . import *
 
 
 
+
 class StudentDashboard(Resource):
 
     @jwt_required()
+    @cache.cached(timeout=300)
     def get(self):
 
         user_id, role = get_jwt_identity(), get_jwt()['role']
@@ -58,6 +60,8 @@ class StudentApply(Resource):
 
             db.session.add(new_application)
             db.session.commit()
+
+            cache.clear()
 
             app = Application.query.filter_by(student_id=student.id, job_position_id=job_id, status='applied').first()
 

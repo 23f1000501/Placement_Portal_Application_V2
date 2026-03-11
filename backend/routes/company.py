@@ -7,6 +7,7 @@ from . import *
 class CompanyDashboard(Resource):
 
     @jwt_required()
+    @cache.cached(timeout=300)
     def get(self):
 
         user_id, role = get_jwt_identity(), get_jwt()['role']
@@ -59,6 +60,7 @@ class CompanyCreateJob(Resource):
             db.session.add(new_job)
             db.session.commit()
             
+            cache.clear()
             Jobs = JobPosition.query.filter_by(company_id=company.id).order_by(desc(JobPosition.created_at)).all()
 
 
@@ -91,6 +93,8 @@ class CompanyUpdateJobStatus(Resource):
             job.status = 'active' if job.status == 'closed' else 'closed'
 
             db.session.commit()
+
+            cache.clear()
             
             company = Company.query.filter_by(user_id=user.id).first()
             Jobs = JobPosition.query.filter_by(company_id=company.id).order_by(desc(JobPosition.created_at)).all()
@@ -107,6 +111,7 @@ class CompanyUpdateJobStatus(Resource):
 class CompanyJobDetail(Resource):
 
     @jwt_required()
+    @cache.cached(timeout=300)
     def get(self, job_id):
 
         user_id, role = get_jwt_identity(), get_jwt()['role']
@@ -157,6 +162,8 @@ class RejectApplication(Resource):
             application.feedback = feedback
 
             db.session.commit()
+
+            cache.clear()
             
             Applications = Application.query.filter_by(job_position_id=job_id, status='applied').all()
             Shortlisted = Application.query.filter_by(job_position_id=job_id, status='shortlisted').all()
@@ -194,6 +201,8 @@ class SelectApplication(Resource):
             application.status = 'selected'
 
             db.session.commit()
+
+            cache.clear()
 
             Applications = Application.query.filter_by(job_position_id=job_id, status='applied').all()
             Shortlisted = Application.query.filter_by(job_position_id=job_id, status='shortlisted').all()
@@ -238,6 +247,8 @@ class ShortlistApplication(Resource):
             application.interview_schedule = datetime.strptime(interview_schedule, '%Y-%m-%dT%H:%M')
 
             db.session.commit()
+
+            cache.clear()
             
             print(application.to_dict())
 

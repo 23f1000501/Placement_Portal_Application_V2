@@ -3,6 +3,7 @@ from flask_restful import  Api
 from flask_jwt_extended import create_access_token, create_refresh_token, jwt_required, get_jwt_identity, get_jwt
 from flask_jwt_extended import JWTManager
 
+
 from flask_cors import CORS
 
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -34,6 +35,22 @@ app.config["JWT_COOKIE_CSRF_PROTECT"] = False
 app.config["JWT_TOKEN_LOCATION"] = ["headers"]
 app.secret_key = 'nitil poddari'
 app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(days=1)
+
+
+
+app.config['CACHE_TYPE'] = 'RedisCache'
+app.config['CACHE_REDIS_HOST'] = 'localhost'
+app.config['CACHE_REDIS_PORT'] = 6379
+app.config['CACHE_REDIS_DB'] = 0
+app.config['CACHE_DEFAULT_TIMEOUT'] = 300
+
+
+
+cache.init_app(app) 
+
+
+
+
 
 db.init_app(app)
 
