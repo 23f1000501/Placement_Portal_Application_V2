@@ -120,10 +120,135 @@ class CompanyJobDetail(Resource):
             company = Company.query.filter_by(user_id=user_id).first()
             Applications = Application.query.filter_by(job_position_id=job_id, status='applied').all()
             Shortlisted = Application.query.filter_by(job_position_id=job_id, status='shortlisted').all()
+            Selected = Application.query.filter_by(job_position_id=job_id, status='selected').all()
 
             return { 
                     'Applications': [application.to_dict() for application in Applications],
                     'Shortlisted': [application.to_dict() for application in Shortlisted],
+                    'Selected': [application.to_dict() for application in Selected],
+                    }, 200
+
+        else:
+            return {'msg':'User is invalid!!'}, 401
+
+
+
+
+class RejectApplication(Resource):
+
+    @jwt_required()
+    def post(self):
+
+        user_id, role = get_jwt_identity(), get_jwt()['role']
+
+        if role != 'company':
+            return {'msg': 'Invalid role'}, 401
+
+        user = User.query.filter_by(id=user_id).first()
+
+        if user:
+            application_id = request.get_json()['application_id']
+            feedback = request.get_json()['feedback']
+
+            application = Application.query.filter_by(id=application_id).first()
+            job_id = application.job_position_id
+
+            application.status = 'rejected'
+            application.feedback = feedback
+
+            db.session.commit()
+            
+            Applications = Application.query.filter_by(job_position_id=job_id, status='applied').all()
+            Shortlisted = Application.query.filter_by(job_position_id=job_id, status='shortlisted').all()
+            Selected = Application.query.filter_by(job_position_id=job_id, status='selected').all()
+
+            return {
+                    'Applications': [application.to_dict() for application in Applications],
+                    'Shortlisted': [application.to_dict() for application in Shortlisted],
+                    'Selected': [application.to_dict() for application in Selected],
+                    }, 200
+
+        else:
+            return {'msg':'User is invalid!!'}, 401
+
+
+
+class SelectApplication(Resource):
+
+    @jwt_required()
+    def post(self):
+
+        user_id, role = get_jwt_identity(), get_jwt()['role']
+
+        if role != 'company':
+            return {'msg': 'Invalid role'}, 401
+
+        user = User.query.filter_by(id=user_id).first()
+
+        if user:
+            application_id = request.get_json()['application_id']
+
+            application = Application.query.filter_by(id=application_id).first()
+            job_id = application.job_position_id
+
+            application.status = 'selected'
+
+            db.session.commit()
+
+            Applications = Application.query.filter_by(job_position_id=job_id, status='applied').all()
+            Shortlisted = Application.query.filter_by(job_position_id=job_id, status='shortlisted').all()
+            Selected = Application.query.filter_by(job_position_id=job_id, status='selected').all()
+
+            return {
+                    'Applications': [application.to_dict() for application in Applications],
+                    'Shortlisted': [application.to_dict() for application in Shortlisted],
+                    'Selected': [application.to_dict() for application in Selected],
+                    }, 200
+
+        else:
+            return {'msg':'User is invalid!!'}, 401
+
+
+
+class ShortlistApplication(Resource):
+
+    @jwt_required()
+    def post(self):
+
+        user_id, role = get_jwt_identity(), get_jwt()['role']
+
+        if role != 'company':
+            return {'msg': 'Invalid role'}, 401
+
+        user = User.query.filter_by(id=user_id).first()
+
+        if user:
+            application_id = request.get_json()['application_id']
+            interview_schedule = request.get_json()['interview_schedule']
+            feedback = request.get_json()['feedback']
+
+
+            
+
+            application = Application.query.filter_by(id=application_id).first()
+            job_id = application.job_position_id
+
+            application.status = 'shortlisted'
+            application.feedback = feedback
+            application.interview_schedule = datetime.strptime(interview_schedule, '%Y-%m-%dT%H:%M')
+
+            db.session.commit()
+            
+            print(application.to_dict())
+
+            Applications = Application.query.filter_by(job_position_id=job_id, status='applied').all()
+            Shortlisted = Application.query.filter_by(job_position_id=job_id, status='shortlisted').all()
+            Selected = Application.query.filter_by(job_position_id=job_id, status='selected').all()
+
+            return {
+                    'Applications': [application.to_dict() for application in Applications],
+                    'Shortlisted': [application.to_dict() for application in Shortlisted],
+                    'Selected': [application.to_dict() for application in Selected],
                     }, 200
 
         else:

@@ -343,7 +343,7 @@
 					<td>
 							<input type='datetime-local' v-model='formInterviewSchedule[application.id]'>
 							<input type='text' required v-model='formFeedback[application.id]'>
-							<button @submit="shortlistApplication(application.id)">Shortlist Candidate</button>
+							<button @click="shortlistApplication(application.id)">Shortlist Candidate</button>
 						
 					</td>
 

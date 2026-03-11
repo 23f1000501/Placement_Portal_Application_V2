@@ -4,7 +4,10 @@
 
 	const router = useRouter()
 
-	const dashboard = ()=> { router.push('/company') }
+	const dashboard = ()=> { 
+		router.push('/company') 
+		window.location.reload()
+	}
 	const logout = ()=> {
 		
 		localStorage.removeItem('token')

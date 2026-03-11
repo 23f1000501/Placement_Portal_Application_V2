@@ -71,7 +71,13 @@ const routes = [
 
         {
                 path: '/student',
-                component: Student
+                component: Student,
+		children : [
+                        {
+                                path: '',
+                                component: ()=> import ('../views/student/StudentDashboard.vue')
+                        },
+                ]
         },
 
 ]

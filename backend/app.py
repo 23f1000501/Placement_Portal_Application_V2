@@ -104,3 +104,15 @@ api.add_resource(CompanyDashboard, '/company')
 api.add_resource(CompanyCreateJob, '/company/create-job')
 api.add_resource(CompanyUpdateJobStatus, '/company/update-status')
 api.add_resource(CompanyJobDetail, '/company/job-detail/<int:job_id>')
+api.add_resource(RejectApplication, '/company/reject-application')
+api.add_resource(SelectApplication, '/company/select-application')
+api.add_resource(ShortlistApplication, '/company/shortlist-application')
+
+
+
+
+
+#Studemt Endpoint
+api.add_resource(StudentDashboard, '/student')
+api.add_resource(StudentApply, '/student/apply')
+api.add_resource(StudentSearchJob, '/student/search')
