@@ -6,3 +6,4 @@ flask-cors
 celery
 redis
 Flask-Caching
+flask_mail
