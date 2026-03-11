@@ -60,7 +60,13 @@ const routes = [
 
         {
                 path: '/company',
-                component: Company
+                component: Company,
+		children : [
+                        {
+                                path: '',
+                                component: ()=> import ('../views/company/CompanyDashboard.vue')
+                        },
+		]
         },
 
         {

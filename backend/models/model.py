@@ -134,11 +134,12 @@ class JobPosition(db.Model):
                 'title': self.title,
                 'description': self.description,
                 'eligibility': self.eligibility,
-                'deadline': self.deadline,
+                'deadline': self.deadline.isoformat(),
                 'approvalStatus': self.approval_status,
                 'status': self.status,
                 'createdAt': self.created_at.isoformat(),
-                'companyName': self.company.company_name
+                'companyName': self.company.company_name,
+                'applicantCount': len(self.applications)
                 }
 
 
@@ -154,6 +155,9 @@ class Application(db.Model):
     created_at:Mapped[datetime] = mapped_column(DateTime, default=india_time)
     status:Mapped[str] = mapped_column(default='applied')
 
+    interview_schedule:Mapped[datetime] = mapped_column(DateTime, nullable=True)
+    feedback:Mapped[str] = mapped_column(nullable=True)
+
     job_position = relationship('JobPosition', back_populates='applications')
     student = relationship('Student', back_populates='applications')
     
@@ -164,7 +168,7 @@ class Application(db.Model):
                 'jobPositionId': self.job_position_id,
                 'companyName': self.job_position.company.company_name,
                 'jobTitle': self.job_position.title,
-                'jobDescription': self.job_position.description,
+                'description': self.job_position.description,
                 'eligibility': self.job_position.eligibility,
                 'studentName': self.student.name,
                 'studentRoll': self.student.roll,
@@ -172,7 +176,9 @@ class Application(db.Model):
                 'studentYear': self.student.year,
                 'resumeLink': self.student.resume_link,
                 'createdAt': self.created_at.isoformat(),
-                'status': self.status
+                'status': self.status,
+                'interview_schedule': self.interview_schedule.isoformat() if self.interview_schedule else 'No Data',
+                'feedback': self.feedback if self.feedback else 'No Data'
                 }
 
 

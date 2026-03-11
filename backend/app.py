@@ -95,3 +95,12 @@ api.add_resource(SearchCompany, '/admin/search-company')
 api.add_resource(Students, '/admin/students')
 api.add_resource(UpdateStudent, '/admin/update-student')
 api.add_resource(SearchStudent, '/admin/search-student')
+
+
+
+
+#Company endpoints
+api.add_resource(CompanyDashboard, '/company')
+api.add_resource(CompanyCreateJob, '/company/create-job')
+api.add_resource(CompanyUpdateJobStatus, '/company/update-status')
+api.add_resource(CompanyJobDetail, '/company/job-detail/<int:job_id>')

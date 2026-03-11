@@ -34,7 +34,7 @@
 
 			const data = await response.json()
 
-			if ( response.code == 400 ) {
+			if ( !response.ok ) {			
 				alert(data.msg)
 				return
 			}
@@ -69,8 +69,6 @@
 			<input v-model="password" type="password" required placeholder="password">
 			<button type='submit' >Submit</button>
 		</form>
-
-		<h4 v-if="error">Error: {{error}}</h4>
 	</div>
 </template>
 
